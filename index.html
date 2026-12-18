@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PSP Web Arcade</title>
+  <script src="coi-serviceworker.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #000;
+      color: #e5e5e5;
+      font-family: system-ui, -apple-system, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #drop-screen {
+      text-align: center;
+      padding: 2rem;
+      max-width: 440px;
+      width: 90%;
+      border: 1px dashed #333;
+      border-radius: 10px;
+      background: #0a0a0a;
+    }
+    #drop-screen.dragover { border-color: #fff; background: #141414; }
+    h1 { font-size: 1.4rem; margin-bottom: 0.75rem; font-weight: 600; }
+    p { font-size: 0.9rem; color: #999; line-height: 1.5; margin-bottom: 1rem; }
+    label.btn {
+      display: inline-block;
+      background: #1f1f1f;
+      color: #fff;
+      border: 1px solid #3a3a3a;
+      padding: 0.65rem 1.2rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    label.btn:hover { background: #2c2c2c; }
+    input[type="file"] { display: none; }
+    .note { font-size: 0.78rem; color: #666; }
+    #game-container { display: none; width: 100vw; height: 100vh; position: relative; }
+    #game { width: 100%; height: 100%; }
+    #top-bar {
+      position: fixed;
+      top: 8px;
+      right: 8px;
+      z-index: 9999;
+      display: none;
+      gap: 6px;
+    }
+    .mini-btn {
+      background: rgba(15, 15, 15, 0.75);
+      color: #ddd;
+      border: 1px solid #333;
+      padding: 6px 10px;
+      border-radius: 5px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="drop-screen">
+    <h1>PSP Arcade</h1>
+    <p>Añade tu copia del juego para comenzar.<br>Selecciona o suelta aquí tu archivo <strong>.iso</strong>, <strong>.cso</strong> o <strong>.pbp</strong></p>
+    <label class="btn" for="rom-input">Elegir archivo de juego</label>
+    <input type="file" id="rom-input" accept=".iso,.cso,.pbp" />
+    <p class="note">Tu archivo permanece en este dispositivo. Se lee localmente en el navegador y nunca se sube a ningún servidor.</p>
+  </div>
+
+  <div id="top-bar">
+    <button class="mini-btn" id="fs-btn">Pantalla completa</button>
+    <button class="mini-btn" onclick="location.reload()">Reiniciar</button>
+  </div>
+
+  <div id="game-container">
+    <div id="game"></div>
+  </div>
+
+  <script>
+    const dropScreen = document.getElementById('drop-screen');
+    const romInput = document.getElementById('rom-input');
+    const gameContainer = document.getElementById('game-container');
+    const topBar = document.getElementById('top-bar');
+
+    function startEmulator(file) {
+      if (!file) return;
+      const blobUrl = URL.createObjectURL(file);
+
+      dropScreen.style.display = 'none';
+      gameContainer.style.display = 'block';
+      topBar.style.display = 'flex';
+
+      window.EJS_player = '#game';
+      window.EJS_core = 'psp';
+      window.EJS_gameName = file.name.replace(/\.[^/.]+$/, "");
+      window.EJS_gameUrl = blobUrl;
+      window.EJS_pathtodata = 'https://emulatorjs.org';
+      window.EJS_startOnLoaded = true;
+      window.EJS_color = '#111111';
+      window.EJS_threads = true;
+
+      // Ajustes ligeros recomendados para GPUs móviles como Mali-G57
+      window.EJS_defaultOptions = {
+        'psp_internal_resolution': '480x272',
+        'psp_frameskip': '1',
+        'psp_auto_frameskip': 'enabled',
+        'psp_hardware_transform': 'enabled',
+        'psp_vertex_cache': 'enabled'
+      };
+
+      const script = document.createElement('script');
+      script.src = 'https://emulatorjs.org';
+      document.body.appendChild(script);
+    }
+
+    romInput.addEventListener('change', (e) => startEmulator(e.target.files[0]));
+
+    dropScreen.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropScreen.classList.add('dragover');
+    });
+    dropScreen.addEventListener('dragleave', () => dropScreen.classList.remove('dragover'));
+    dropScreen.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropScreen.classList.remove('dragover');
+      startEmulator(e.dataTransfer.files[0]);
+    });
+
+    document.getElementById('fs-btn').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen();
+      }
+    });
+  </script>
+</body>
+</html>
