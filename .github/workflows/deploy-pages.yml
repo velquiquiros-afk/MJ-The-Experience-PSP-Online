@@ -117,9 +117,11 @@ jobs:
           </body>
           </html>
           EOF
-
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
 
       - name: Subir artefacto web
         uses: actions/upload-pages-artifact@v3
