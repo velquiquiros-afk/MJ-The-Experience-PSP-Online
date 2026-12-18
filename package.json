@@ -1,0 +1,8 @@
+{
+  "name": "psp-web-arcade",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "coi-serviceworker": "^0.1.7"
+  }
+}
